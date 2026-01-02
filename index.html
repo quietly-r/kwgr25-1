@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>こんにちは！私とお話ししませんか？</title>
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  font-family: serif;
+  height:100%;
+}
+
+/* 背景画像 */
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  background: url("https://i.postimg.cc/SsDTsChZ/IMG-4723.jpg") center/cover no-repeat;
+  z-index: -3;
+}
+
+/* 全体ノイズ */
+#noise{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.07),
+      rgba(255,255,255,0.07) 1px,
+      rgba(0,0,0,0.12) 2px
+    );
+  animation: noise 0.035s infinite;
+  mix-blend-mode: overlay;
+  z-index:2;
+}
+@keyframes noise{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(-3px,2px)}
+  50%{transform:translate(4px,-3px)}
+  75%{transform:translate(-2px,-4px)}
+  100%{transform:translate(0,0)}
+}
+
+/* 液晶割れ */
+#crack{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(120deg, transparent 48%, rgba(255,255,255,0.08) 49%, transparent 51%),
+    linear-gradient(240deg, transparent 47%, rgba(255,255,255,0.06) 48%, transparent 52%),
+    linear-gradient(10deg, transparent 49%, rgba(255,255,255,0.05) 50%, transparent 51%);
+  animation: crack 1.2s infinite steps(2);
+  z-index:3;
+}
+
+/* 前景テキスト */
+.word{
+  position:absolute;
+  white-space:pre-wrap;
+  animation: flicker 0.12s infinite;
+  z-index:4;
+}
+@keyframes flicker{
+  0%{opacity:1}
+  50%{opacity:.45}
+  100%{opacity:1}
+}
+
+/* 背景入力中 */
+.bg{
+  position:absolute;
+  font-size:9px;
+  color:#ddd;
+  opacity:.55;
+  white-space:pre-wrap;
+  z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" src="Horror.mp3" autoplay loop></audio>
+
+<div id="noise"></div>
+<div id="crack"></div>
+
+<script>
+const baseText = `
+聞こえるか……？
+聞こえないなら、いい、でも聞かせる……
+耳じゃない、頭でもない、骨の奥に直接届く声……
+存在してるのに、存在してないみたいな私……
+叫んでも、声が届かない、でも止まらない……
+
+誰も見てない、いや、見てる……見てるのに、触れられない……
+影が私を追い越して、先に歩く……
+私は歩いてない、でも動く、脳の奥で足が勝手に走る……
+止めたい、止めたくても、止められない……
+
+思考が絡まる、絡まって絡まって、自分の名前が溶ける……
+名前を呼ぶと、歯が震える、指が絡まる、世界が反転する……
+ああ……助けて、でも誰も来ない、誰も知らない、誰も……
+
+壁が喋る、床が笑う、天井が落ちる……
+落ちる瞬間、私は落ちない、でも落ちる音を聞く……
+音が耳じゃなくて、胸に刺さる……
+刺さるたび、思考がバラバラになる……
+理解しようとすると、理解する前に消える……
+
+今、今、今……
+目の前に何もないのに、何かが動く……
+影が影じゃない、声が声じゃない、でも叫ぶ……
+叫んでるのは私？　いや、私の奥の私？
+どこから出て、どこへ行くのか分からない……
+
+助けて……助けて……
+誰でもいい、届いて……
+でも、届くと増える、増えすぎて自分を追いかける……
+追いかけられる自分を追いかける自分が、笑う……
+笑うと歯が増える、歯が増えると頭が裂ける……
+
+時計が逆に動く、影が先に動く、呼吸が追いつかない……
+息を吸うたびに、世界の隙間が広がる……
+広がると私は落ちる、でも落ちる感覚はない……
+ないのに、痛みが届く、痛みが痛みを呼ぶ、呼ぶたびに私は……
+
+ねえ、聞こえてるか……？
+聞こえないなら、いい、でも私は叫ぶ……
+叫ばないと、存在が消える……
+存在してるのに、いないのと同じ……
+誰も触れない、でも触れられる、触れると壊れる……
+
+私が誰か分からない、でも叫ぶ私がいる……
+その私が、私を追いかける……
+影のない世界で、声のない声で、心臓のない胸で……
+それでも、私は叫ぶ……
+
+届かないなら、届かないまま、
+でも叫ぶ……
+助けて……誰か……助けて……
+消えないで……でも消える……
+止まらない……止まれない……
+`;
+
+const glitchChars = ["@", "#", "%", "&", "?", "■", "□", "▒", "▓", "░"];
+
+function r(min,max){return Math.random()*(max-min)+min}
+function corrupt(t){
+  return t.split("").map(c=>{
+    return Math.random()<0.18 ? glitchChars[Math.floor(Math.random()*glitchChars.length)] : c;
+  }).join("");
+}
+
+/* 前景：ぶわあああ文字ランダム */
+setInterval(()=>{
+  for(let i=0;i<50;i++){
+    const w=document.createElement("div");
+    w.className="word";
+    const slice = baseText.slice(
+      Math.floor(r(0, baseText.length-80)),
+      Math.floor(r(40, 160))
+    );
+    w.textContent = corrupt(slice);
+    w.style.left = r(-10,105) + "vw";
+    w.style.top  = r(-10,105) + "vh";
+    w.style.fontSize = r(14,180) + "px";
+    w.style.color = `hsl(${r(0,360)},100%,70%)`;
+    w.style.textShadow = `
+      ${r(-12,12)}px ${r(-12,12)}px red,
+      ${r(-12,12)}px ${r(-12,12)}px cyan,
+      ${r(-12,12)}px ${r(-12,12)}px lime
+    `;
+    document.body.appendChild(w);
+    setTimeout(()=>w.remove(), r(120, 550));
+  }
+}, 180);
+
+/* 背景：狂気的入力 */
+setInterval(()=>{
+  const b=document.createElement("div");
+  b.className="bg";
+  b.textContent = corrupt(
+    baseText.repeat(3).slice(0, Math.floor(r(140, 400)))
+  ) + "＿";
+  b.style.left = r(0,100) + "vw";
+  b.style.top  = r(0,100) + "vh";
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(), r(2500, 6000));
+}, 60);
+
+/* タップで爆発 */
+document.body.addEventListener("click", (e)=>{
+  for(let i=0;i<150;i++){
+    const w=document.createElement("div");
+    w.className="word";
+    const slice = baseText.slice(
+      Math.floor(r(0, baseText.length-80)),
+      Math.floor(r(40,160))
+    );
+    w.textContent = corrupt(slice);
+    w.style.left = e.clientX + r(-50,50) + "px";
+    w.style.top  = e.clientY + r(-50,50) + "px";
+    w.style.fontSize = r(20,220) + "px";
+    w.style.color = `hsl(${r(0,360)},100%,80%)`;
+    w.style.textShadow = `
+      ${r(-15,15)}px ${r(-15,15)}px red,
+      ${r(-15,15)}px ${r(-15,15)}px cyan,
+      ${r(-15,15)}px ${r(-15,15)}px lime
+    `;
+    document.body.appendChild(w);
+    setTimeout(()=>w.remove(), r(300,1000));
+  }
+});
+</script>
+
+</body>
+</html>
